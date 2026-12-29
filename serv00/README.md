@@ -8,6 +8,7 @@ Long-running Node.js worker designed for **Serv00 (FreeBSD)** to execute delayab
   - Runs a lightweight HTTP server (`POST /dispatch`) that immediately returns `202 Accepted` and enqueues jobs into a bounded-concurrency worker queue (`MAX_CONCURRENCY=1` by default to keep Serv00 RAM low).
   - Also polls `POST /api/runner/jobs/claim` on an interval (`POLL_INTERVAL_MS`), so even if you set `ENABLE_HTTP_SERVER=false` (no public Serv00 port needed!) or Serv00 restarts mid-dispatch, pending jobs are still picked up automatically.
 - **Step [4] Generate Image**: Pluggable provider (`IMAGE_PROVIDER`):
+  - `openai-chat`: OpenAI-compatible `POST /v1/chat/completions` image generation (`OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_IMAGE_MODEL`, optional `OPENAI_CHAT_MODALITIES` & `OPENAI_EXTRA_BODY_JSON`) — supports OpenRouter `message.images[]`, multimodal `content[]`, Markdown Base64 data URIs, and Markdown image URLs
   - `nano-banana`: Google Gemini native image generation (`GEMINI_API_KEY`, `GEMINI_IMAGE_MODEL`)
   - `flux`: OpenAI/Together/BFL/custom FLUX API (`FLUX_API_URL`, `FLUX_API_KEY`, `FLUX_MODEL`)
   - `mock`: Pure-JS PNG generator (zero native deps) for free end-to-end testing

@@ -20,6 +20,11 @@ export interface RunnerConfig {
   fluxApiUrl: string;
   fluxApiKey: string;
   fluxModel: string;
+  openaiBaseUrl: string;
+  openaiApiKey: string;
+  openaiImageModel: string;
+  openaiChatModalities: string[];
+  openaiExtraBodyJson: string;
   r2DryRun: boolean;
   r2AccountId: string;
   r2AccessKeyId: string;
@@ -77,9 +82,24 @@ export function loadConfig(): RunnerConfig {
   const sharedSecret = (process.env.SERV00_SHARED_SECRET || "").trim();
   const providerRaw = (process.env.IMAGE_PROVIDER || "mock").trim().toLowerCase();
   const imageProvider: ImageProviderName =
-    providerRaw === "nano-banana" || providerRaw === "flux" || providerRaw === "mock"
+    providerRaw === "nano-banana" ||
+    providerRaw === "flux" ||
+    providerRaw === "openai-chat" ||
+    providerRaw === "mock"
       ? providerRaw
       : "mock";
+
+  const modalitiesRaw =
+    process.env.OPENAI_CHAT_MODALITIES === undefined
+      ? "image,text"
+      : process.env.OPENAI_CHAT_MODALITIES.trim();
+  const openaiChatModalities =
+    !modalitiesRaw || modalitiesRaw.toLowerCase() === "none"
+      ? []
+      : modalitiesRaw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
 
   if (!cfWorkerUrl) {
     throw new Error("CF_WORKER_URL is required");
@@ -106,6 +126,11 @@ export function loadConfig(): RunnerConfig {
     fluxApiUrl: (process.env.FLUX_API_URL || "").trim(),
     fluxApiKey: (process.env.FLUX_API_KEY || "").trim(),
     fluxModel: (process.env.FLUX_MODEL || "black-forest-labs/FLUX.1-schnell").trim(),
+    openaiBaseUrl: (process.env.OPENAI_BASE_URL || "").trim(),
+    openaiApiKey: (process.env.OPENAI_API_KEY || "").trim(),
+    openaiImageModel: (process.env.OPENAI_IMAGE_MODEL || "").trim(),
+    openaiChatModalities,
+    openaiExtraBodyJson: (process.env.OPENAI_EXTRA_BODY_JSON || "").trim(),
     r2DryRun: parseBoolEnv("R2_DRY_RUN", false),
     r2AccountId: (process.env.R2_ACCOUNT_ID || "").trim(),
     r2AccessKeyId: (process.env.R2_ACCESS_KEY_ID || "").trim(),

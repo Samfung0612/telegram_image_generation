@@ -1,4 +1,4 @@
-export type ImageProviderName = "mock" | "nano-banana" | "flux";
+export type ImageProviderName = "mock" | "nano-banana" | "flux" | "openai-chat";
 
 export interface DispatchJobPayload {
   job_id: string;

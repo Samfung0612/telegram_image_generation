@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CloudflareWorkerClient } from "../src/cf-client.js";
 import { JobRunner } from "../src/job-runner.js";
 import { MockImageProvider } from "../src/providers/mock.js";
+import { OpenAIChatImageProvider } from "../src/providers/openai-chat.js";
 import { createDispatchServer } from "../src/server.js";
 import { collectHeartbeat } from "../src/telemetry.js";
 import type { DispatchJobPayload, ImageProvider, R2Uploader } from "../src/types.js";
@@ -226,5 +227,112 @@ describe("Serv00 Compute Node Runner", () => {
     } finally {
       await rm(tmpDir, { recursive: true, force: true });
     }
+  });
+
+  it("supports OpenAI-compatible Chat Completions image generation across all response shapes", async () => {
+    const fakePngBytes = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+    const fakePngB64 = fakePngBytes.toString("base64");
+    const fakeJpgBytes = Buffer.from([255, 216, 255, 224]);
+    const fakeJpgB64 = fakeJpgBytes.toString("base64");
+
+    // 1. OpenRouter-style message.images[] + modalities + extraBody
+    let capturedUrl = "";
+    let capturedBody: Record<string, unknown> | null = null;
+    vi.spyOn(globalThis, "fetch").mockImplementationOnce(async (input, init) => {
+      capturedUrl = String(input);
+      capturedBody = JSON.parse(String(init?.body));
+      return new Response(
+        JSON.stringify({
+          id: "chatcmpl-1",
+          model: "google/gemini-2.5-flash-image-preview",
+          choices: [
+            {
+              message: {
+                role: "assistant",
+                content: "Here is your visual card.",
+                images: [
+                  {
+                    type: "image_url",
+                    image_url: { url: `data:image/png;base64,${fakePngB64}` },
+                  },
+                ],
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const provider = new OpenAIChatImageProvider({
+      baseUrl: "https://openrouter.ai/api/v1",
+      apiKey: "sk-test",
+      model: "google/gemini-2.5-flash-image-preview",
+      modalities: ["image", "text"],
+      extraBodyJson: '{"image_config":{"aspect_ratio":"16:9"}}',
+    });
+
+    const r1 = await provider.generate(makeSampleJob());
+    expect(capturedUrl).toBe("https://openrouter.ai/api/v1/chat/completions");
+    expect(capturedBody).toMatchObject({
+      model: "google/gemini-2.5-flash-image-preview",
+      modalities: ["image", "text"],
+      image_config: { aspect_ratio: "16:9" },
+    });
+    expect(r1.mimeType).toBe("image/png");
+    expect(r1.extension).toBe("png");
+    expect(r1.buffer.equals(fakePngBytes)).toBe(true);
+    expect(r1.caption).toContain("Here is your visual card.");
+
+    // 2. One-API / New-API Markdown data URI inside string content
+    vi.spyOn(globalThis, "fetch").mockImplementationOnce(async () => {
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: `Summary note\n![card](data:image/jpeg;base64,${fakeJpgB64})`,
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    });
+
+    const r2 = await provider.generate(makeSampleJob());
+    expect(r2.mimeType).toBe("image/jpeg");
+    expect(r2.extension).toBe("jpg");
+    expect(r2.buffer.equals(fakeJpgBytes)).toBe(true);
+    expect(r2.caption).toContain("Summary note");
+    expect(r2.caption).not.toContain("data:image/");
+
+    // 3. Markdown remote image URL download
+    vi.spyOn(globalThis, "fetch")
+      .mockImplementationOnce(async () => {
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                message: {
+                  content: "Done! ![card](https://cdn.example.com/card.webp)",
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      })
+      .mockImplementationOnce(async () => {
+        return new Response(new Uint8Array([82, 73, 70, 70]), {
+          status: 200,
+          headers: { "Content-Type": "image/webp" },
+        });
+      });
+
+    const r3 = await provider.generate(makeSampleJob());
+    expect(r3.mimeType).toBe("image/webp");
+    expect(r3.extension).toBe("webp");
+    expect(r3.buffer.length).toBe(4);
   });
 });
