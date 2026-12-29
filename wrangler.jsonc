@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "tg-monkey",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat"],
+  "secrets": {
+    "required": [
+      "BOT_TOKEN",
+      "TELEGRAM_SECRET_TOKEN",
+      "ALLOWED_USER_IDS",
+      "SERV00_SHARED_SECRET"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "head_sampling_rate": 1
+    }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "workers_dev": true,
+  "vars": {
+    "APP_BASE_URL": "https://tg-monkey.9wb8rr9gcs.workers.dev",
+    "SERV00_DISPATCH_URL": "",
+    "SERV00_NODE_TIMEOUT_SEC": "300",
+    "TG_GATEWAY_URL": "",
+    "LLM_API_BASE_URL": "",
+    "LLM_MODEL": "",
+    "BOT_INFO": "{\"id\":9211208146,\"is_bot\":true,\"first_name\":\"圖床\",\"username\":\"samjaiImagebot\",\"can_join_groups\":true,\"can_read_all_group_messages\":false,\"supports_inline_queries\":false,\"can_connect_to_business\":false,\"has_main_web_app\":false}"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tg-monkey-db",
+      "database_id": "92ba015f-99b8-4054-83b3-5b7b7de72589",
+      "migrations_dir": "./migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "IMAGES_BUCKET",
+      "bucket_name": "tg-monkey-images"
+    }
+  ]
+}

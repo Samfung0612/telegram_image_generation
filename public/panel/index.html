@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-HK">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>tg-monkey · Serv00 &amp; Learning Cards Panel</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="/panel/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <h1>tg-monkey Panel</h1>
+          <p id="user-meta" class="subtitle">驗證 Telegram Mini App 身份中...</p>
+        </div>
+        <button id="refresh-btn" class="btn btn-secondary" type="button">重整</button>
+      </header>
+
+      <div id="auth-error" class="alert alert-error hidden"></div>
+
+      <section id="kpi-grid" class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Serv00 在線節點</span>
+          <strong id="kpi-nodes" class="kpi-value">-</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">進行中 / 排隊 Job</span>
+          <strong id="kpi-active-jobs" class="kpi-value">-</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">D1 學習卡快取</span>
+          <strong id="kpi-cards" class="kpi-value">-</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">快取命中次數</span>
+          <strong id="kpi-hits" class="kpi-value">-</strong>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="nodes" type="button">Serv00 節點</button>
+        <button class="tab" data-tab="jobs" type="button">渲染任務</button>
+        <button class="tab" data-tab="cards" type="button">學習卡 (R2)</button>
+      </nav>
+
+      <main>
+        <section id="tab-nodes" class="tab-panel active">
+          <div id="nodes-list" class="stack"></div>
+        </section>
+
+        <section id="tab-jobs" class="tab-panel">
+          <form id="new-job-form" class="card form-card">
+            <label for="concept-input" class="form-label">新增學習卡概念（派發去 Serv00）</label>
+            <div class="form-row">
+              <input
+                id="concept-input"
+                type="text"
+                placeholder="例如：Cloudflare Workers Architecture"
+                required
+              />
+              <button class="btn btn-primary" type="submit">送出</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="force-regen-input" type="checkbox" />
+              <span>略過 D1 快取強制重新生成</span>
+            </label>
+            <div id="job-form-feedback" class="feedback"></div>
+          </form>
+
+          <div class="filter-row" id="job-filters">
+            <button class="chip active" data-status="" type="button">全部</button>
+            <button class="chip" data-status="pending" type="button">Pending</button>
+            <button class="chip" data-status="dispatched" type="button">Dispatched</button>
+            <button class="chip" data-status="running" type="button">Running</button>
+            <button class="chip" data-status="completed" type="button">Completed</button>
+            <button class="chip" data-status="failed" type="button">Failed</button>
+          </div>
+
+          <div id="jobs-list" class="stack"></div>
+        </section>
+
+        <section id="tab-cards" class="tab-panel">
+          <div id="cards-list" class="card-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/panel/app.js"></script>
+  </body>
+</html>

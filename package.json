@@ -1,0 +1,31 @@
+{
+  "name": "tg-monkey",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:dry-run": "wrangler deploy --dry-run",
+    "types": "wrangler types --strict-vars=false --install-skills=false",
+    "types:check": "wrangler types --strict-vars=false --install-skills=false --check",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply tg-monkey-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply tg-monkey-db --remote",
+    "webhook:set": "node scripts/webhook.mjs set",
+    "webhook:info": "node scripts/webhook.mjs info",
+    "webhook:delete": "node scripts/webhook.mjs delete",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "grammy": "^1.36.1",
+    "hono": "^4.7.10"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.8.40",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.20.0"
+  }
+}

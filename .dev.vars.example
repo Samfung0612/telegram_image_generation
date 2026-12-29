@@ -1,0 +1,18 @@
+# Local development secrets (copy to .dev.vars and fill in real values)
+# Production secrets MUST be set via `npx wrangler secret put <KEY>`
+
+BOT_TOKEN=123456789:replace-with-your-botfather-token
+TELEGRAM_SECRET_TOKEN=replace-with-random-hex-secret
+ALLOWED_USER_IDS=123456789
+
+# Shared secret for CF Worker <-> Serv00 Compute Node (Dispatch, Callback, Heartbeat)
+SERV00_SHARED_SECRET=replace-with-random-hex-secret
+
+# Optional: External LLM API key for concept prompt enrichment in CF Worker (Router & LLM)
+LLM_API_KEY=
+
+# Optional: External TG Gateway bearer token if TG_GATEWAY_URL is configured
+TG_GATEWAY_TOKEN=
+
+# Optional: Pre-fetched Telegram /getMe result JSON to skip cold-start getMe calls
+# BOT_INFO={"id":123456789,"is_bot":true,"first_name":"TG Monkey","username":"tg_monkey_bot"}
